@@ -1,0 +1,21 @@
+{
+  "name": "@deepseek-ai/dsh-timer",
+  "version": "0.1.0",
+  "description": "定时计划任务：左侧栏开关 + 计划时间框 + 错高峰，到点自动在原会话继续任务（full access）",
+  "license": "MIT",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": ["lib", "cordis.patch.yml"],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "inject": ["@deepseek-ai/dsh-client-runtime", "@deepseek-ai/dsh-client-ui-slots"],
+      "platform": "web"
+    }
+  }
+}

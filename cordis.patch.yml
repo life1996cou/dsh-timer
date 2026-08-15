@@ -1,0 +1,4 @@
+# dsh-timer bundle：宿主 Typert Remote（dshTimer）+ 客户端计划任务开关/时间框。
+- insert:
+    - id: dsh-timer
+      name: '@deepseek-ai/dsh-timer'
