@@ -21,30 +21,41 @@ DSH（DeepSeek Harness）的「计划任务」插件。在消息输入框下方�
 
 ---
 
+## 环境要求
+
+- 已安装并能在本地运行的 DSH（DeepSeek Harness），且 `dsh` 命令在 PATH 中。
+- 使用 `pnpm` 安装依赖（本插件通过 pnpm 安装到 profile）。
+
+---
+
 ## 安装
+
+**从 GitHub 安装（推荐给使用者）：**
 
 ```bash
 dsh plugin --profile web add github:life1996cou/dsh-timer
 ```
 
-本地安装（复制式安装，推荐用于开发验证）：
+**本地复制式安装（推荐用于开发验证）：**
 
 ```bash
 dsh plugin --profile web add file:/绝对/路径/dsh-timer
 ```
 
-> 不要用裸相对路径（会被当作 `link:` 软链，导致 bare import 解析失败）。务必用 `file:`（复制）或 `github:`。
+> ⚠️ 不要用裸相对路径（如 `dsh plugin add ../dsh-timer`）。裸路径会被当作 `link:` 软链，安装后真实目录不在 profile 的 `node_modules` 里，`@deepseek-ai/cordis` 等 bare import 会解析失败。务必用 `file:`（复制）或 `github:`。
 
-安装后重启 `dsh web` 以加载：
+**安装后重启 `dsh web` 以加载：**
 
 ```bash
 cd /path/to/deepseek-harness && pnpm dsh web
 ```
 
-查看已安装的 profile 层：
+**确认已安装（查看 profile 层）：**
 
 ```bash
 dsh plugin --profile web list
+# 或直接看 profile 的 bundles 列表
+cat ~/.dsh/profiles/web/package.json
 ```
 
 ---
@@ -58,44 +69,58 @@ dsh plugin --profile web list
 5. 确认模式为 `full access` 后，点「确定计划」。
 6. 任务进入「任务」列表，按状态实时更新；到点自动在原会话继续执行。
 
+> 开关仅控制开/关：关闭时点「发送消息」= 正常发送；开启时点「发送消息」= 弹出计划确认框（弹窗在发送按钮上方），确认后加入计划而不是立即发送。
+
 ---
 
 ## 更新 / 重新打包
 
-> 仅当你从源码重新构建时使用下面的步骤；普通使用者直接 `dsh plugin add` 即可。
+> 这一节仅供**从源码重新构建**的人使用；普通使用者直接 `dsh plugin --profile web add github:life1996cou/dsh-timer` 即可。
 
-源码位于 monorepo（例如 `packages/extensions/dsh-timer/`）。修改后重新构建并安装：
+源码位于 monorepo（例如 `packages/extensions/dsh-timer/`）。修改后按下面的顺序重新构建、同步、提交、发布、重装。
+
+### 1. 重新构建
 
 ```bash
 cd /path/to/deepseek-harness/packages/extensions/dsh-timer
 
-# 1. 产出类型声明（tsdown 入口依赖 lib/types）
+# 1. 产出类型声明（tsdown 的入口依赖 lib/types）
 pnpm exec tsc -b tsconfig.json
 
 # 2. 构建宿主 + 客户端 bundle
 pnpm exec tsdown --env.DSH_BUILD_FACE client
 # 输出：lib/index.js（宿主）、lib/client.js（客户端）
+```
 
-# 3. 复制到独立仓库（如 /path/to/dsh-timer）
+> 必须先跑 `tsc -b` 再跑 `tsdown`。`tsdown` 的入口是 `lib/types/index.js`，缺类型文件时会报 `Cannot resolve entry module lib/types/index.js`（直接跑 `tsdown` 或 `pnpm --filter ... bundle` 都会踩到）。
+
+### 2. 同步到独立仓库
+
+把构建产物拷到用于发布的仓库（如 `/path/to/dsh-timer`）：
+
+```bash
 cp lib/index.js /path/to/dsh-timer/lib/index.js
 cp lib/client.js /path/to/dsh-timer/lib/client.js
+```
 
-# 4. 提交并发布（推送到 GitHub 仓库）
+### 3. 提交并推送 GitHub
+
+```bash
 cd /path/to/dsh-timer
 git add -A
 git commit -m "build: update dsh-timer bundle"
 git push
 ```
 
-**安装 / 更新你构建出的版本（本地）：**
+> 提示：如果 `github.com` 直连不通，可用 `api.github.com` 的 Git Data API 推送，或改用 SSH。
+
+### 4. 重装你构建出的版本（本地）
 
 ```bash
 # 重新复制安装（覆盖 profile 里的拷贝）
 dsh plugin --profile web add file:/path/to/dsh-timer
 # 重启 dsh web 生效
 ```
-
-> 说明：`tsdown` 的入口依赖 `lib/types/*.js`，所以**必须先跑 `tsc -b` 产出类型，再跑 tsdown**。直接跑 `tsdown`（或 `pnpm --filter ... bundle` 缺类型入口）会报 `Cannot resolve entry module lib/types/index.js`。
 
 ---
 
