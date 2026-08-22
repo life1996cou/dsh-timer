@@ -73,11 +73,11 @@ cat ~/.dsh/profiles/web/package.json
 
 ---
 
-## 更新 / 重新打包
+## 给维护者:更新 / 重新打包
 
-> 这一节仅供**从源码重新构建**的人使用；普通使用者直接 `dsh plugin --profile web add github:life1996cou/dsh-timer` 即可。
+> 本节**仅限仓库维护者/想改源码的人**使用。**普通使用者无需阅读本节**——直接 `dsh plugin --profile web add github:life1996cou/dsh-timer` 安装即可。
 
-源码位于 monorepo（例如 `packages/extensions/dsh-timer/`）。修改后按下面的顺序重新构建、同步、提交、发布、重装。
+源码位于 monorepo（例如 `packages/extensions/dsh-timer/`）。维护者修改后按下面的顺序重新构建、同步、提交、发布、重装。
 
 ### 1. 重新构建
 
